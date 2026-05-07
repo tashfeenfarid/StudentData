@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">EduTrack</span>
+      </div>
+      <div class="header-stats">
+        <span class="stat-badge">{{ total }} Students Enrolled</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Hero -->
+    <section class="hero">
+      <p class="hero-eyebrow">Student Management System</p>
+      <h1 class="hero-title">Manage Your<br><em>Student Records</em></h1>
+      <p class="hero-sub">Add, view, and manage student enrollment data in one clean interface.</p>
+    </section>
+
+    <!-- Alerts -->
+    {% if error %}
+    <div class="alert alert-error">
+      <span class="alert-icon">✕</span> {{ error }}
+    </div>
+    {% endif %}
+
+    {% set success = request.query_params.get('success') %}
+    {% if success == 'added' %}
+    <div class="alert alert-success">
+      <span class="alert-icon">✓</span> Student added successfully!
+    </div>
+    {% elif success == 'deleted' %}
+    <div class="alert alert-success">
+      <span class="alert-icon">✓</span> Student removed from the system.
+    </div>
+    {% endif %}
+
+    <div class="content-grid">
+
+      <!-- Form Card -->
+      <div class="card form-card">
+        <div class="card-header">
+          <h2 class="card-title">Add New Student</h2>
+          <p class="card-sub">Fill in the details below</p>
+        </div>
+        <form action="/add" method="post" class="form" id="addForm">
+
+          <div class="field">
+            <label for="student_id">Student ID</label>
+            <input
+              type="text"
+              id="student_id"
+              name="student_id"
+              placeholder="e.g. STU004"
+              required
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <label for="student_name">Full Name</label>
+            <input
+              type="text"
+              id="student_name"
+              name="student_name"
+              placeholder="e.g. Zara Ahmed"
+              required
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <label for="course_enroll">Course Enrolled</label>
+            <div class="select-wrap">
+              <select id="course_enroll" name="course_enroll" required>
+                <option value="" disabled selected>Select a course…</option>
+                {% for course in courses %}
+                <option value="{{ course }}">{{ course }}</option>
+                {% endfor %}
+              </select>
+              <span class="select-arrow">▾</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <span>Add Student</span>
+            <span class="btn-icon">→</span>
+          </button>
+
+        </form>
+      </div>
+
+      <!-- Table Card -->
+      <div class="card table-card">
+        <div class="card-header">
+          <h2 class="card-title">Enrolled Students</h2>
+          <p class="card-sub">{{ total }} record{% if total != 1 %}s{% endif %} found</p>
+        </div>
+
+        {% if students %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+              <tr class="fade-row">
+                <td><span class="id-badge">{{ s.student_id }}</span></td>
+                <td class="name-cell">{{ s.student_name }}</td>
+                <td><span class="course-tag">{{ s.course_enroll }}</span></td>
+                <td>
+                  <form action="/delete/{{ s.student_id }}" method="post" onsubmit="return confirm('Remove {{ s.student_name }}?')">
+                    <button type="submit" class="btn-del" title="Remove student">✕</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">◈</div>
+          <p>No students enrolled yet.<br>Add your first student!</p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>EduTrack · Built with <strong>FastAPI</strong> · <a href="/docs" target="_blank">API Docs ↗</a></p>
+  </footer>
+
+  <script>
+    // Auto-dismiss alerts
+    setTimeout(() => {
+      document.querySelectorAll('.alert').forEach(a => {
+        a.style.opacity = '0';
+        a.style.transform = 'translateY(-8px)';
+        setTimeout(() => a.remove(), 400);
+      });
+    }, 3500);
+
+    // Clear success param from URL without reload
+    if (window.location.search.includes('success')) {
+      window.history.replaceState({}, '', '/');
+    }
+  </script>
+
+</body>
+</html>
